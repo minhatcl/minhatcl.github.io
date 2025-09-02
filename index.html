@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Works — Gestão de Trabalhos</title>
+  <style>
+    :root{
+      --bg:#0f172a;          /* slate-900 */
+      --panel:#111827;       /* gray-900 */
+      --muted:#1f2937;       /* gray-800 */
+      --card:#0b1021;        /* custom */
+      --text:#e5e7eb;        /* gray-200 */
+      --sub:#9ca3af;         /* gray-400 */
+      --accent:#6366f1;      /* indigo-500 */
+      --accent-2:#22d3ee;    /* cyan-400 */
+      --danger:#ef4444;      /* red-500 */
+      --success:#22c55e;     /* green-500 */
+      --warning:#f59e0b;     /* amber-500 */
+      --badge-red:#e11d48;   /* rose-600 */
+      --badge-green:#16a34a; /* green-600 */
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 16px;
+    }
+
+    *{ box-sizing: border-box }
+    html, body{
+      height:100%;
+      background: radial-gradient(1200px 800px at 20% -10%, rgba(99,102,241,.15), transparent 60%),
+                  radial-gradient(1200px 800px at 120% 10%, rgba(34,211,238,.1), transparent 60%),
+                  var(--bg);
+      color: var(--text);
+      margin:0;
+      font: 500 16px/1.5 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+
+    .container{
+      max-width: 1100px;
+      margin: 32px auto;
+      padding: 0 16px;
+    }
+
+    header{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:12px; margin-bottom:20px;
+    }
+    .title{
+      font-size: clamp(28px, 4vw, 42px);
+      font-weight: 800; letter-spacing: .5px;
+      background: linear-gradient(90deg, #fff, #c7d2fe 30%, #a5f3fc 60%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .subtitle{ color: var(--sub); font-weight:600 }
+
+    .panel{
+      background: linear-gradient(180deg, rgba(255,255,255,.02), transparent 40%), var(--panel);
+      border: 1px solid rgba(255,255,255,.06);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    .grid{
+      display:grid; gap:16px;
+      grid-template-columns: 1.2fr .8fr;
+    }
+    @media (max-width: 900px){ .grid{ grid-template-columns: 1fr } }
+
+    /* Formulário */
+    form#addForm{ display:grid; gap:12px; grid-template-columns: 1fr 180px 160px; align-items:end }
+    @media (max-width: 700px){ form#addForm{ grid-template-columns: 1fr 1fr } }
+
+    label{ font-size: 12px; color: var(--sub); display:block; margin-bottom:6px }
+    input[type="text"], input[type="date"], select{
+      width:100%; padding:12px 14px; border-radius: 12px; border:1px solid rgba(255,255,255,.08);
+      background: linear-gradient(180deg, rgba(255,255,255,.03), transparent 50%), var(--muted);
+      color: var(--text);
+      outline: none;
+    }
+    input::placeholder{ color:#a3a3a3 }
+
+    .btn{
+      appearance: none; border:0; cursor:pointer; padding:12px 16px; border-radius: 12px; font-weight:700;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2)); color:#0b1021; box-shadow: var(--shadow);
+    }
+    .btn.secondary{ background: #1f2937; color:#fff; border:1px solid rgba(255,255,255,.08) }
+    .btn.ghost{ background: transparent; border:1px solid rgba(255,255,255,.08); color:#fff }
+    .btn.danger{ background: var(--danger); color:#fff }
+    .btn.success{ background: var(--success); color:#04130b }
+    .btn.small{ padding:8px 10px; font-size: 12px; border-radius: 10px }
+
+    .toolbar{ display:flex; gap:8px; flex-wrap:wrap }
+    .filters{ display:flex; gap:8px; flex-wrap:wrap }
+
+    /* Lista */
+    h2.section{ margin:18px 0 8px; font-size: 18px; color:#dbeafe }
+    .list{ display:grid; gap:10px }
+
+    .item{
+      display:grid; grid-template-columns: 1fr auto; gap:12px; align-items:center;
+      background: linear-gradient(180deg, rgba(255,255,255,.02), transparent 40%), var(--card);
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: 14px; padding: 12px;
+    }
+    .i-head{ display:flex; gap:12px; align-items:center }
+    .i-main{ display:flex; flex-direction:column; gap:4px }
+    .i-title{ font-weight: 700 }
+    .i-sub{ font-size: 12px; color: var(--sub) }
+    .badge{ font-size: 12px; font-weight:800; letter-spacing:.3px; padding:6px 10px; border-radius:999px; text-transform:uppercase }
+    .badge.red{ background: rgba(225,29,72,.18); color:#fecdd3; border:1px solid rgba(225,29,72,.35) }
+    .badge.green{ background: rgba(22,163,74,.18); color:#bbf7d0; border:1px solid rgba(22,163,74,.35) }
+
+    .i-actions{ display:flex; gap:8px; align-items:center; flex-wrap:wrap }
+
+    /* Modal */
+    .modal{ position: fixed; inset:0; display:none; place-items:center; padding: 16px; background: rgba(3,7,18,.55); backdrop-filter: blur(3px); }
+    .modal.show{ display:grid }
+    .modal .box{ width:min(680px, 100%); background: var(--panel); border:1px solid rgba(255,255,255,.08); border-radius:16px; padding:16px }
+    .modal h3{ margin:0 0 12px; }
+
+    .history{ max-height: 260px; overflow:auto; padding-right:6px }
+    .history ul{ list-style: none; padding:0; margin:0; display:grid; gap:8px }
+    .history li{ display:flex; gap:10px; align-items:center; font-size: 14px; background: #0c1226; padding:8px 10px; border-radius: 10px; border:1px solid rgba(255,255,255,.06) }
+    .pill{ padding:4px 8px; border-radius: 999px; border:1px solid rgba(255,255,255,.09); font-size:12px; color:#cbd5e1 }
+
+    .muted{ color: var(--sub) }
+    .empty{ text-align:center; padding:24px; color:#a3a3a3 }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="title">Works</div>
+        <div class="subtitle">Gerencie seus serviços do dia. Tudo salvo no navegador.</div>
+      </div>
+      <div class="toolbar">
+        <button id="btnExport" class="btn ghost small" title="Exportar dados JSON">Exportar</button>
+        <button id="btnImport" class="btn ghost small" title="Importar dados JSON">Importar</button>
+        <button id="btnClear" class="btn danger small" title="Apagar tudo">Limpar</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="panel">
+        <form id="addForm">
+          <div>
+            <label>Descrição do Trabalho</label>
+            <input type="text" id="desc" placeholder="Ex.: Vídeo para cliente X" required />
+          </div>
+          <div>
+            <label>Data</label>
+            <input type="date" id="date" />
+          </div>
+          <div>
+            <button class="btn" type="submit">Adicionar</button>
+          </div>
+        </form>
+
+        <div class="toolbar" style="margin-top:12px; justify-content:space-between; align-items:center">
+          <div class="filters">
+            <button class="btn secondary small" data-filter="all">Todos</button>
+            <button class="btn secondary small" data-filter="reproducao">Em Reprodução</button>
+            <button class="btn secondary small" data-filter="concluido">Serviço Concluído</button>
+            <button class="btn secondary small" id="btnHistory">Histórico</button>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center">
+            <input type="text" id="search" placeholder="Pesquisar..." />
+          </div>
+        </div>
+
+        <h2 class="section">Trabalho</h2>
+        <div id="list" class="list"></div>
+        <div id="empty" class="empty" style="display:none">Nenhum trabalho cadastrado.</div>
+      </section>
+
+      <aside class="panel">
+        <h3 style="margin:0 0 8px">Resumo</h3>
+        <div id="summary" class="i-main">
+          <div class="i-sub">Hoje: <span id="sumToday">0</span></div>
+          <div class="i-sub">Em Reprodução: <span id="sumRep">0</span></div>
+          <div class="i-sub">Concluídos: <span id="sumDone">0</span></div>
+          <div class="i-sub">Total: <span id="sumTotal">0</span></div>
+        </div>
+        <hr style="border-color: rgba(255,255,255,.08); margin:14px 0" />
+        <h3 style="margin:0 0 8px">Dicas</h3>
+        <ul style="margin:0; padding-left:16px">
+          <li>Ao adicionar, o status inicia como <span class="badge red">Reprodução</span>.</li>
+          <li>Conclua pelo botão "Concluir" e volte para reprodução pelo botão "Reabrir".</li>
+          <li>Edite título/data quando precisar. Tudo fica salvo no armazenamento local.</li>
+        </ul>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Modal Edição / Visualização -->
+  <div id="modal" class="modal" aria-hidden="true">
+    <div class="box">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px">
+        <h3 id="modalTitle">Detalhes do Trabalho</h3>
+        <button class="btn ghost small" id="modalClose">Fechar</button>
+      </div>
+      <div style="display:grid; gap:12px; grid-template-columns: 1fr 200px">
+        <div>
+          <label>Descrição</label>
+          <input type="text" id="mDesc" />
+        </div>
+        <div>
+          <label>Data</label>
+          <input type="date" id="mDate" />
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; margin:12px 0 6px">
+        <span id="mStatusBadge" class="badge red">Reprodução</span>
+        <span class="pill" id="mCreated"></span>
+        <span class="pill" id="mUpdated"></span>
+      </div>
+      <div class="history">
+        <ul id="mHistory"></ul>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:14px">
+        <button class="btn secondary" id="mToggle">Concluir</button>
+        <button class="btn" id="mSave">Salvar alterações</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Histórico Global -->
+  <div id="modalHistory" class="modal" aria-hidden="true">
+    <div class="box">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px">
+        <h3>Histórico do Sistema</h3>
+        <button class="btn ghost small" id="mhClose">Fechar</button>
+      </div>
+      <div class="history">
+        <ul id="mhList"></ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const el = sel => document.querySelector(sel);
+    const els = sel => Array.from(document.querySelectorAll(sel));
+    const STORAGE_KEY = 'worksApp.jobs.v1';
+    const HISTORY_KEY = 'worksApp.history.v1';
+
+    const state = {
+      jobs: [],
+      history: [],
+      filter: 'all',
+      search: ''
+    };
+
+    // Utilitários
+    const uid = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
+    const fmtDate = (d) => {
+      if(!d) return '—';
+      const dt = new Date(d);
+      if(isNaN(dt)) return '—';
+      return dt.toLocaleDateString('pt-BR', { timeZone: 'America/Fortaleza' });
+    };
+    const fmtDateTime = (d) => new Date(d).toLocaleString('pt-BR', { timeZone: 'America/Fortaleza' });
+
+    function save(){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.jobs));
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(state.history));
+      render();
+    }
+    function load(){
+      try{ state.jobs = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]') }catch{ state.jobs = [] }
+      try{ state.history = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]') }catch{ state.history = [] }
+    }
+
+    function addHistory(action, job){
+      const record = { id: uid(), action, jobId: job.id, when: Date.now(),
+        snapshot: { desc: job.desc, date: job.date, status: job.status } };
+      state.history.unshift(record);
+    }
+
+    // CRUD
+    function addJob(desc, date){
+      const job = { id: uid(), desc: desc.trim(), date: date||'', status: 'reproducao',
+        createdAt: Date.now(), updatedAt: Date.now(),
+        events: [ { when: Date.now(), action: 'Criado', from: null, to: 'reproducao' } ] };
+      state.jobs.unshift(job);
+      addHistory('Criado', job);
+      save();
+    }
+
+    function updateJob(id, patch){
+      const j = state.jobs.find(x=>x.id===id); if(!j) return;
+      const before = { ...j };
+      Object.assign(j, patch, { updatedAt: Date.now() });
+      if(patch.desc || patch.date){ addHistory('Editado', j); j.events.push({ when: Date.now(), action:'Editado' }); }
+      save();
+    }
+
+    function toggleStatus(id){
+      const j = state.jobs.find(x=>x.id===id); if(!j) return;
+      const from = j.status;
+      j.status = (j.status === 'reproducao') ? 'concluido' : 'reproducao';
+      j.updatedAt = Date.now();
+      j.events.push({ when: Date.now(), action: 'Status', from, to: j.status });
+      addHistory('Status', j);
+      save();
+    }
+
+    function removeJob(id){
+      const j = state.jobs.find(x=>x.id===id); if(!j) return;
+      addHistory('Excluído', j);
+      state.jobs = state.jobs.filter(x=>x.id!==id);
+      save();
+    }
+
+    // Renderização
+    function render(){
+      // Filtros + busca
+      const term = state.search.toLowerCase();
+      const filtered = state.jobs.filter(j => {
+        const f = state.filter;
+        const okFilter = (f==='all') || (f==='reproducao' && j.status==='reproducao') || (f==='concluido' && j.status==='concluido');
+        const okSearch = !term || j.desc.toLowerCase().includes(term);
+        return okFilter && okSearch;
+      });
+
+      const list = el('#list');
+      list.innerHTML = '';
+
+      if(filtered.length===0){ el('#empty').style.display='block' } else { el('#empty').style.display='none' }
+
+      for(const j of filtered){
+        const item = document.createElement('div');
+        item.className = 'item';
+
+        const left = document.createElement('div');
+        left.className = 'i-head';
+
+        const status = document.createElement('span');
+        status.className = 'badge ' + (j.status==='reproducao'?'red':'green');
+        status.textContent = j.status==='reproducao' ? 'Reprodução' : 'Serviço Concluído';
+
+        const main = document.createElement('div');
+        main.className = 'i-main';
+        const title = document.createElement('div');
+        title.className = 'i-title';
+        title.textContent = j.desc;
+        const sub = document.createElement('div');
+        sub.className = 'i-sub';
+        sub.textContent = `Data: ${fmtDate(j.date)} • Atualizado: ${fmtDateTime(j.updatedAt)}`;
+        main.appendChild(title); main.appendChild(sub);
+
+        left.appendChild(status); left.appendChild(main);
+
+        const actions = document.createElement('div');
+        actions.className = 'i-actions';
+
+        const btnView = document.createElement('button');
+        btnView.className = 'btn ghost small';
+        btnView.textContent = 'Visualizar';
+        btnView.onclick = () => openModal(j.id);
+
+        const btnToggle = document.createElement('button');
+        btnToggle.className = 'btn ' + (j.status==='reproducao'?'success small':'warning small');
+        btnToggle.textContent = (j.status==='reproducao') ? 'Concluir' : 'Reabrir';
+        btnToggle.onclick = () => toggleStatus(j.id);
+
+        const btnEdit = document.createElement('button');
+        btnEdit.className = 'btn secondary small';
+        btnEdit.textContent = 'Editar';
+        btnEdit.onclick = () => openModal(j.id, true);
+
+        const btnDel = document.createElement('button');
+        btnDel.className = 'btn danger small';
+        btnDel.textContent = 'Excluir';
+        btnDel.onclick = () => { if(confirm('Excluir este trabalho?')) removeJob(j.id) };
+
+        actions.append(btnView, btnToggle, btnEdit, btnDel);
+
+        item.append(left, actions);
+        list.appendChild(item);
+      }
+
+      // Resumo
+      const todayStr = new Date().toDateString();
+      const todayCount = state.jobs.filter(j => new Date(j.createdAt).toDateString()===todayStr).length;
+      el('#sumToday').textContent = String(todayCount);
+      el('#sumRep').textContent = String(state.jobs.filter(j=>j.status==='reproducao').length);
+      el('#sumDone').textContent = String(state.jobs.filter(j=>j.status==='concluido').length);
+      el('#sumTotal').textContent = String(state.jobs.length);
+    }
+
+    // Modal de item
+    function openModal(id, edit=false){
+      const j = state.jobs.find(x=>x.id===id); if(!j) return;
+      el('#modalTitle').textContent = 'Detalhes do Trabalho';
+      el('#mDesc').value = j.desc;
+      el('#mDate').value = j.date || '';
+      const badge = el('#mStatusBadge');
+      badge.className = 'badge ' + (j.status==='reproducao' ? 'red' : 'green');
+      badge.textContent = j.status==='reproducao' ? 'Reprodução' : 'Serviço Concluído';
+      el('#mCreated').textContent = 'Criado: ' + fmtDateTime(j.createdAt);
+      el('#mUpdated').textContent = 'Atualizado: ' + fmtDateTime(j.updatedAt);
+      el('#mToggle').textContent = (j.status==='reproducao') ? 'Concluir' : 'Reabrir';
+      el('#mToggle').onclick = () => { toggleStatus(j.id); openModal(j.id); };
+      el('#mSave').onclick = () => { updateJob(j.id, { desc: el('#mDesc').value, date: el('#mDate').value }); closeModal(); };
+
+      const list = el('#mHistory');
+      list.innerHTML = '';
+      const events = [...(j.events||[])].sort((a,b)=>b.when-a.when);
+      if(events.length===0){
+        const li=document.createElement('li'); li.textContent='Sem histórico.'; list.appendChild(li);
+      } else {
+        for(const e of events){
+          const li=document.createElement('li');
+          const pill=document.createElement('span'); pill.className='pill'; pill.textContent=e.action;
+          const txt=document.createElement('span');
+          const from = e.from ? (e.from==='reproducao'?'Reprodução':'Concluído') : '';
+          const to = e.to ? (e.to==='reproducao'?'Reprodução':'Concluído') : '';
+          txt.innerHTML = `${fmtDateTime(e.when)} — ${from && to ? `de <b>${from}</b> para <b>${to}</b>` : ''}`;
+          li.append(pill, txt); list.appendChild(li);
+        }
+      }
+
+      el('#modal').classList.add('show');
+    }
+    function closeModal(){ el('#modal').classList.remove('show') }
+
+    // Modal histórico global
+    function openHistory(){
+      const box = el('#mhList');
+      box.innerHTML='';
+      if(state.history.length===0){ const li=document.createElement('li'); li.textContent='Sem histórico.'; box.appendChild(li); }
+      else{
+        for(const h of state.history){
+          const li=document.createElement('li');
+          const pill=document.createElement('span'); pill.className='pill'; pill.textContent=h.action;
+          const j = state.jobs.find(x=>x.id===h.jobId);
+          const title = document.createElement('span');
+          title.innerHTML = `<b>${(h.snapshot?.desc)||'[excluído]'}</b> — ${h.snapshot?.status==='concluido'?'Concluído':'Reprodução'} • ${fmtDate(h.snapshot?.date)}`;
+          const time = document.createElement('span'); time.className='muted'; time.textContent = ' — ' + fmtDateTime(h.when);
+          li.append(pill, title, time);
+          box.appendChild(li);
+        }
+      }
+      el('#modalHistory').classList.add('show');
+    }
+    function closeHistory(){ el('#modalHistory').classList.remove('show') }
+
+    // Import/Export/Clear
+    function exportJSON(){
+      const data = { jobs: state.jobs, history: state.history, exportedAt: Date.now() };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'works-export.json'; a.click();
+      URL.revokeObjectURL(url);
+    }
+    function importJSON(){
+      const input = document.createElement('input');
+      input.type = 'file'; input.accept = '.json,application/json';
+      input.onchange = () => {
+        const file = input.files[0]; if(!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try{
+            const data = JSON.parse(reader.result);
+            if(Array.isArray(data.jobs)){ state.jobs = data.jobs }
+            if(Array.isArray(data.history)){ state.history = data.history }
+            save();
+            alert('Importado com sucesso!');
+          }catch(e){ alert('Arquivo inválido.') }
+        };
+        reader.readAsText(file);
+      };
+      input.click();
+    }
+    function clearAll(){
+      if(confirm('Tem certeza que deseja apagar tudo?')){
+        state.jobs = []; state.history = [];
+        save();
+      }
+    }
+
+    // Eventos UI
+    el('#addForm').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const desc = el('#desc').value.trim();
+      const date = el('#date').value;
+      if(!desc){ alert('Digite a descrição do trabalho.'); return; }
+      addJob(desc, date);
+      e.target.reset();
+      el('#desc').focus();
+    });
+
+    els('.filters .btn.secondary').forEach(b=>{
+      const f = b.dataset.filter;
+      if(!f) return;
+      b.addEventListener('click', ()=>{ state.filter = f; render(); });
+    });
+
+    el('#search').addEventListener('input', (e)=>{ state.search = e.target.value; render(); });
+
+    el('#btnHistory').addEventListener('click', openHistory);
+    el('#btnExport').addEventListener('click', exportJSON);
+    el('#btnImport').addEventListener('click', importJSON);
+    el('#btnClear').addEventListener('click', clearAll);
+
+    el('#modalClose').addEventListener('click', closeModal);
+    el('#mhClose').addEventListener('click', closeHistory);
+    window.addEventListener('keydown', (e)=>{ if(e.key==='Escape'){ closeModal(); closeHistory(); } });
+
+    // Inicialização
+    load();
+    render();
+  </script>
+</body>
+</html>
